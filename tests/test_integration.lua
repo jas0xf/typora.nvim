@@ -48,4 +48,10 @@ T_assert(not column.has_margin(mdwin()), 'toggle off clears margins')
 vim.cmd('TyporaToggle')
 T_assert(column.has_margin(mdwin()), 'toggle on restores margins')
 
+-- FileType autocmd must not error when ev.win is nil (Neovim 0.12 compat)
+vim.wo[mdwin()].conceallevel = 0
+local ok_ft, err_ft = pcall(vim.cmd, 'doautocmd FileType markdown')
+T_assert(ok_ft, 'FileType markdown autocmd succeeds: ' .. tostring(err_ft))
+T_assert(vim.wo[mdwin()].conceallevel >= 2, 'FileType autocmd sets conceallevel >= 2')
+
 T_done()

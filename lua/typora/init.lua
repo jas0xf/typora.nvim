@@ -24,7 +24,10 @@ local function refresh_all()
     if ok_buf then
       -- apply() resets the gutter on non-markdown windows (theme unused there)
       column.apply(win, state.theme)
-      if ft_enabled(buf) then render.refresh(win) end
+      if ft_enabled(buf) then
+        if vim.wo[win].conceallevel < 2 then vim.wo[win].conceallevel = 2 end
+        render.refresh(win)
+      end
     end
   end
 end
@@ -250,7 +253,12 @@ function M.setup(opts)
     group = group,
     pattern = state.config.filetype,
     callback = function(ev)
-      if state.enabled then vim.wo[ev.win].conceallevel = 2 end
+      if not state.enabled then return end
+      for _, w in ipairs(vim.fn.win_findbuf(ev.buf)) do
+        if vim.api.nvim_win_is_valid(w) then
+          vim.wo[w].conceallevel = 2
+        end
+      end
     end,
   })
   -- BufWinEnter: apply the gutter synchronously. The startup warmup re-places
