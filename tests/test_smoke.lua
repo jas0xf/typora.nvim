@@ -1,0 +1,5 @@
+local typora = require('typora')
+T_assert(type(typora.setup) == 'function', 'typora.setup is a function')
+T_assert(typora.setup({}) ~= nil or true, 'setup({}) does not error')
+T_assert(type(typora.version) == 'string', 'typora.version is a string')
+T_done()
