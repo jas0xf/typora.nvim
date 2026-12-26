@@ -54,4 +54,15 @@ local ok_ft, err_ft = pcall(vim.cmd, 'doautocmd FileType markdown')
 T_assert(ok_ft, 'FileType markdown autocmd succeeds: ' .. tostring(err_ft))
 T_assert(vim.wo[mdwin()].conceallevel >= 2, 'FileType autocmd sets conceallevel >= 2')
 
+-- Focus must never stay in a margin filler window (WinEnter bounces back to mdwin)
+local cur_w = vim.api.nvim_get_current_win()
+T_assert(not column.is_margin(cur_w), 'current window is not a margin window')
+local margin_w
+for _, w in ipairs(vim.api.nvim_list_wins()) do
+  if column.is_margin(w) then margin_w = w break end
+end
+T_assert(margin_w ~= nil, 'found a margin window')
+vim.api.nvim_set_current_win(margin_w)
+T_assert(vim.api.nvim_get_current_win() == mdwin(), 'WinEnter bounced focus back to markdown owner')
+
 T_done()

@@ -221,9 +221,20 @@ function M.setup(opts)
       end
     end
   end
+  local function bounce_from_margin()
+    local column = require('typora.column')
+    local win = vim.api.nvim_get_current_win()
+    if column.is_margin(win) then
+      local owner = column.owner_of(win)
+      if owner and vim.api.nvim_win_is_valid(owner) then
+        vim.api.nvim_set_current_win(owner)
+      end
+    end
+  end
   vim.api.nvim_create_autocmd('UIEnter', {
     group = group,
     callback = function()
+      bounce_from_margin()
       -- Hold the first transmit until the terminal has settled past its
       -- startup-clear window (TYPORA_SETTLE ms, default 500), then transmit
       -- ONCE — headings appear a beat after open and never re-appear, instead
@@ -334,18 +345,16 @@ function M.setup(opts)
       require('typora.column').on_win_closed(tonumber(ev.match))
     end,
   })
+  vim.api.nvim_create_autocmd('VimEnter', {
+    group = group,
+    callback = function()
+      bounce_from_margin()
+      vim.schedule(bounce_from_margin)
+    end,
+  })
   vim.api.nvim_create_autocmd('WinEnter', {
     group = group,
-    callback = function(ev)
-      local column = require('typora.column')
-      local win = tonumber(ev.match)
-      if win and column.is_margin(win) then
-        local owner = column.owner_of(win)
-        if owner and vim.api.nvim_win_is_valid(owner) then
-          vim.api.nvim_set_current_win(owner)
-        end
-      end
-    end,
+    callback = bounce_from_margin,
   })
 
   -- Some terminals drop vim.ui.img placements on redraw; re-send on a timer.
