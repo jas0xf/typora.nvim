@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/wordmark.png" alt="typora.nvim" width="380">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/wordmark-light.png">
+    <img src="assets/wordmark-dark.png" alt="typora.nvim" width="420">
+  </picture>
 </p>
 
 <h3 align="center">
