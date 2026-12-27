@@ -3,9 +3,30 @@
 -- chains, #write heading rules, #write max-width, hr color.
 local M = {}
 
-local THEMES_DIR = vim.fn.expand('~/.config/Typora/themes')
+local function default_themes_dir()
+  local candidates = {
+    vim.fn.expand('~/.config/Typora/themes'),
+    vim.fn.expand('~/Library/Application Support/abnerworks.Typora/themes'),
+  }
+  for _, dir in ipairs(candidates) do
+    if vim.fn.isdirectory(dir) == 1 then return dir end
+  end
+  return candidates[1]
+end
+
+local THEMES_DIR = default_themes_dir()
 local REM_BASE = 16
 local DEFAULT_PX = { 32, 24, 22, 19, 18, 18 }
+
+function M.configure(c)
+  if c and c.themes_dir and c.themes_dir ~= '' then
+    THEMES_DIR = vim.fn.expand(c.themes_dir)
+  end
+end
+
+function M.themes_dir()
+  return THEMES_DIR
+end
 
 local function read(path)
   local f = io.open(path, 'rb')

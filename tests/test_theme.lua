@@ -48,4 +48,7 @@ T_assert(night.headings[1].px == 40, 'night h1 2.5rem -> 40px, got ' .. tostring
 local bad, err = theme.load('definitely-not-a-theme')
 T_assert(bad == nil and err ~= nil, 'unknown theme -> nil, err')
 
+-- themes_dir() returns a non-empty string
+T_assert(type(theme.themes_dir()) == 'string' and theme.themes_dir() ~= '', 'themes_dir() returns path')
+
 T_done()

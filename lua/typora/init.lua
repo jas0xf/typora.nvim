@@ -130,7 +130,11 @@ function M.setup(opts)
     -- center every heading on the window center, not just the ones the theme
     -- marks text-align:center (lapis centers h1 only).
     center_all = opts.center_all or false,
+    themes_dir = opts.themes_dir,
   }
+  require('typora.theme').configure({
+    themes_dir = state.config.themes_dir,
+  })
   require('typora.column').configure({
     filetypes = state.config.filetype,
     cell_w = state.config.cell.w,
